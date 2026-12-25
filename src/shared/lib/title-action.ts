@@ -19,7 +19,18 @@ export function chosenVersion(
   return versions.find((version) => version.id === versionId) ?? versions.find(canPlay) ?? versions[0]
 }
 
-export function canPlayInBrowser(version: Pick<MediaVersion, 'tech'>): boolean {
+export function canPlayInBrowser(
+  version: Pick<MediaVersion, 'tech'> &
+    Partial<Pick<MediaVersion, 'locations'>>,
+): boolean {
+  const storage = version.locations?.[0]?.storageName
+
+  // 允许夸克网盘的 MKV 视频尝试网页在线播放
+  if (version.tech.container === 'mkv' && storage === '夸克网盘') {
+    return true
+  }
+
+  // 其他视频保留原来的兼容性判断
   return browserCanPlay(version.tech)
 }
 
